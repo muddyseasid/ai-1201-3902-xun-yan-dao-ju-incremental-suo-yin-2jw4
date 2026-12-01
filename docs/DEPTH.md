@@ -13,7 +13,7 @@
 | M4 recall_notices | 撤回通知有期限和修订上限，历史版本受到实时隔离单约束 | `POST /find-prop` | `src/propreturn/recall_notices/contracts.py` `src/propreturn/recall_notices/recall_rules.py` `src/propreturn/recall_notices/service.py` | `tests/test_recall_notices.py` |
 | M5 shelf_order | 按分数和修订号稳定排序，翻页游标绑定代际与请求身份 | `POST /find-prop` | `src/propreturn/shelf_order/contracts.py` `src/propreturn/shelf_order/cursor.py` `src/propreturn/shelf_order/service.py` | `tests/test_shelf_order.py` |
 | M6 circulation_log | 记录决定与后续结果，按窗口查阅去重后的观测 | `GET /activity` | `src/propreturn/circulation_log/contracts.py`  `src/propreturn/circulation_log/service.py` | `tests/test_circulation_log.py` |
-| M7 transfer_verification | 按完整的扫描链核验转运、到站和复检 | `POST /find-prop` | `src/propreturn/transfer_verification/contracts.py` `src/propreturn/transfer_verification/transfer_verification_rules.py` | `tests/test_transfer_verification.py` |
+| M7 transfer_verification | 按完整的扫描链还原每一程并核验转运、到站和复检 | `POST /find-prop` | `src/propreturn/transfer_verification/contracts.py` `src/propreturn/transfer_verification/transfer_verification_rules.py` | `tests/test_transfer_verification.py` `tests/test_transfer_leg_reconstruction.py` |
 
 ## 边界回归
 
@@ -26,5 +26,7 @@
 | TRAP-43 | 空查询无候选也有确定结果 | `src/propreturn/stock_postings/service.py` | `tests/test_stock_postings.py::TestRetrieval::test_empty_request_distinct_from_dirty_row` |
 | TRAP-53 | 加入其他候选不改变已存在候选的信号 | `src/propreturn/transfer_clock/service.py` | `tests/test_transfer_clock.py::TestSignal::test_candidate_invariance_in_mixed_batch` `tests/test_stock_postings.py::TestRetrieval::test_delta_matches_full_snapshot` |
 | TRAP-54 | 修改字典后下游不复用上一份索引 | `src/propreturn/stock_postings/service.py` | `tests/test_stock_postings.py::TestRetrieval::test_upstream_dictionary_replacement` |
+| TRAP-55 | 补传乱序、序号与时间倒挂、二次转程序号重置导致整件被误判消失或第二程被吞 | `src/propreturn/transfer_verification/transfer_verification_rules.py` | `tests/test_transfer_leg_reconstruction.py::TestLegReconstruction` `tests/test_transfer_leg_reconstruction.py::TestLegVerdict` |
+| TRAP-56 | 早于本程离站的到站仓封条复检充数、箱数不齐仍进入可借结果 | `src/propreturn/transfer_verification/transfer_verification_rules.py` | `tests/test_transfer_leg_reconstruction.py::TestLegVerdict::test_old_seal_reinspection_before_leg_departure_cannot_count` `tests/test_transfer_leg_reconstruction.py::TestLegVerdict::test_bin_shortage_blocks_borrowable_result` |
 
 发布安装同一个版本的索引、信号、限制与排序策略。服务以一次读取获得内容和实时限制，每张回执记录使用的版本与激活代际。
